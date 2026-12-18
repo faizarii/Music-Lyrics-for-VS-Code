@@ -35,14 +35,14 @@ No setup needed — just play a song in the macOS **Music** app.
 ### From a `.vsix` file
 1. Open VS Code → **Extensions** (`Cmd/Ctrl + Shift + X`).
 2. Click the **`...`** menu at the top-right → **Install from VSIX...**
-3. Select `vscode-lyrics-0.2.0.vsix` (or run `code --install-extension vscode-lyrics-0.2.0.vsix`).
+3. Select `vscode-lyrics-0.2.1.vsix` (or run `code --install-extension vscode-lyrics-0.2.1.vsix`).
 
 ### Build from source
 ```bash
 npm install
 npm run build
 npm run package
-code --install-extension vscode-lyrics-0.2.0.vsix
+code --install-extension vscode-lyrics-0.2.1.vsix
 ```
 
 Or open this folder in VS Code and press **F5** to launch an Extension Development Host window.

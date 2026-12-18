@@ -2,7 +2,7 @@
   "name": "vscode-lyrics",
   "displayName": "VS Code Lyrics",
   "description": "Collapsible Explorer sidebar view showing live synced lyrics for Cider, Spotify, and Apple Music.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "faizarii",
   "icon": "media/icon.png",
   "galleryBanner": {

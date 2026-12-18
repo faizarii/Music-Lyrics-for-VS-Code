@@ -464,7 +464,8 @@ export function getLyricsWebviewHtml(cspSource: string): string {
       let lineElements = [];
       let activeIndex = -1;
       let userScrolled = false;
-      let programmaticScrollUntil = 0;
+      let userScrollIntentUntil = 0;
+      let draggingScrollbar = false;
       let rafId = null;
 
       document.getElementById('btn-prev').addEventListener('click', () => {
@@ -481,18 +482,60 @@ export function getLyricsWebviewHtml(cspSource: string): string {
 
       syncPillEl.addEventListener('click', () => {
         userScrolled = false;
+        userScrollIntentUntil = 0;
         syncPillEl.classList.remove('visible');
         scrollActiveLineIntoView(true);
       });
 
+      function markUserScrollIntent(durationMs) {
+        if (state.lyrics && state.lyrics.synced && state.config.autoScroll) {
+          userScrollIntentUntil = Date.now() + durationMs;
+        }
+      }
+
+      lyricsScrollEl.addEventListener('wheel', () => markUserScrollIntent(600), { passive: true });
+      lyricsScrollEl.addEventListener('touchstart', () => markUserScrollIntent(1200), { passive: true });
+      lyricsScrollEl.addEventListener('touchmove', () => markUserScrollIntent(1200), { passive: true });
+      lyricsScrollEl.addEventListener('pointerdown', (e) => {
+        // Track scrollbar thumb drags without treating lyric clicks as manual scroll
+        if (e.offsetX >= lyricsScrollEl.clientWidth - 16) {
+          draggingScrollbar = true;
+          markUserScrollIntent(1500);
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        if (draggingScrollbar) {
+          draggingScrollbar = false;
+          markUserScrollIntent(300);
+        }
+      });
+      window.addEventListener('pointercancel', () => {
+        draggingScrollbar = false;
+      });
+      lyricsScrollEl.addEventListener('keydown', (e) => {
+        if (
+          e.key === 'ArrowUp' ||
+          e.key === 'ArrowDown' ||
+          e.key === 'PageUp' ||
+          e.key === 'PageDown' ||
+          e.key === 'Home' ||
+          e.key === 'End' ||
+          e.key === ' '
+        ) {
+          markUserScrollIntent(600);
+        }
+      });
+
       lyricsScrollEl.addEventListener('scroll', () => {
-        if (Date.now() < programmaticScrollUntil) {
+        if (!state.lyrics || !state.lyrics.synced || !state.config.autoScroll) {
           return;
         }
-        if (state.lyrics && state.lyrics.synced && state.config.autoScroll) {
-          userScrolled = true;
-          syncPillEl.classList.add('visible');
+        // Ignore programmatic smooth-scroll frames and sidebar resize reflows
+        if (!draggingScrollbar && Date.now() > userScrollIntentUntil) {
+          return;
         }
+        userScrolled = true;
+        syncPillEl.classList.add('visible');
       }, { passive: true });
 
       function setPlayIcon(isPlaying) {
@@ -605,6 +648,7 @@ export function getLyricsWebviewHtml(cspSource: string): string {
               el.addEventListener('click', () => {
                 if (typeof line.timeMs === 'number') {
                   userScrolled = false;
+                  userScrollIntentUntil = 0;
                   syncPillEl.classList.remove('visible');
                   vscode.postMessage({ type: 'seek', positionSec: line.timeMs / 1000 });
                 }
@@ -639,7 +683,7 @@ export function getLyricsWebviewHtml(cspSource: string): string {
         footerMetaEl.appendChild(left);
         footerMetaEl.appendChild(right);
 
-        programmaticScrollUntil = Date.now() + 300;
+        userScrollIntentUntil = 0;
         lyricsScrollEl.scrollTop = 0;
         updateSyncTick();
       }
@@ -654,7 +698,6 @@ export function getLyricsWebviewHtml(cspSource: string): string {
         const el = lineElements[activeIndex];
         const containerHeight = lyricsScrollEl.clientHeight;
         const targetTop = Math.max(0, el.offsetTop - containerHeight * 0.36);
-        programmaticScrollUntil = Date.now() + 450;
         lyricsScrollEl.scrollTo({ top: targetTop, behavior: 'smooth' });
       }
 
