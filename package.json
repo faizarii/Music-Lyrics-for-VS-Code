@@ -1,0 +1,159 @@
+{
+  "name": "vscode-lyrics",
+  "displayName": "VS Code Lyrics",
+  "description": "Collapsible Explorer sidebar view showing live synced lyrics for Cider, Spotify, and Apple Music.",
+  "version": "0.2.0",
+  "publisher": "faizarii",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/faizarii/Music-Lyrics-for-VS-Code.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "lyrics",
+    "cider",
+    "spotify",
+    "apple music",
+    "music",
+    "synced lyrics"
+  ],
+  "activationEvents": [
+    "onView:vscodeLyrics.lyricsView"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "vscodeLyrics.lyricsView",
+          "name": "Lyrics"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vscodeLyrics.refresh",
+        "title": "Refresh Lyrics",
+        "category": "Lyrics",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "vscodeLyrics.configureCiderToken",
+        "title": "Set Cider API Token",
+        "category": "Lyrics",
+        "icon": "$(key)"
+      },
+      {
+        "command": "vscodeLyrics.openSettings",
+        "title": "Lyrics Settings",
+        "category": "Lyrics",
+        "icon": "$(gear)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "vscodeLyrics.refresh",
+          "when": "view == vscodeLyrics.lyricsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vscodeLyrics.openSettings",
+          "when": "view == vscodeLyrics.lyricsView",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "VS Code Lyrics",
+      "properties": {
+        "vscodeLyrics.provider": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "cider",
+            "spotify",
+            "appleMusic"
+          ],
+          "enumDescriptions": [
+            "Automatically detect Cider, Spotify, or the macOS Apple Music app.",
+            "Only connect to Cider's local API.",
+            "Only read playback state from the Spotify desktop app.",
+            "Only read playback state from the macOS Apple Music app."
+          ],
+          "default": "auto",
+          "description": "Music player source used to detect the currently playing song."
+        },
+        "vscodeLyrics.ciderUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:10767",
+          "description": "Base URL of Cider's local RPC/WebSockets API (default: http://127.0.0.1:10767)."
+        },
+        "vscodeLyrics.ciderToken": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Cider API token (required if 'Require API Tokens' is enabled in Cider → Settings → Connectivity → Manage External Application Access)."
+        },
+        "vscodeLyrics.lyricsSource": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ciderAmapi",
+            "lrclib"
+          ],
+          "enumDescriptions": [
+            "Try Cider's Apple Music lyrics first when available, then fall back to LRCLIB.",
+            "Only use Cider's Apple Music API proxy.",
+            "Only use LRCLIB."
+          ],
+          "default": "auto",
+          "description": "Where to fetch synchronized and plain lyrics."
+        },
+        "vscodeLyrics.storefront": {
+          "type": "string",
+          "default": "us",
+          "description": "Apple Music storefront country code used when fetching lyrics via Cider's AMAPI proxy (e.g. us, gb, jp, id)."
+        },
+        "vscodeLyrics.syncOffsetMs": {
+          "type": "number",
+          "default": 0,
+          "description": "Timing offset in milliseconds for synced lyrics (positive shows lyrics earlier, negative delays them)."
+        },
+        "vscodeLyrics.autoScroll": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically scroll to keep the active lyric line centered."
+        },
+        "vscodeLyrics.showArtwork": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show compact album artwork in the Lyrics header."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
