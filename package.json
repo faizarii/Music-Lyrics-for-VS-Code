@@ -4,6 +4,11 @@
   "description": "Collapsible Explorer sidebar view showing live synced lyrics for Cider, Spotify, and Apple Music.",
   "version": "0.2.0",
   "publisher": "faizarii",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1c1c2e",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/faizarii/Music-Lyrics-for-VS-Code.git"
@@ -143,7 +148,8 @@
     "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "package": "npm run build && vsce package --no-dependencies"
+    "package": "npm run build && vsce package --no-dependencies",
+    "publish": "npm run build && vsce publish --no-dependencies"
   },
   "dependencies": {
     "socket.io-client": "^4.8.1"

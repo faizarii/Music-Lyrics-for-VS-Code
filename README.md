@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/icon.png" width="96" alt="VS Code Lyrics icon" />
+</p>
+
 # VS Code Lyrics
 
 A collapsible **Lyrics** section in VS Code's Explorer sidebar that displays live synced lyrics for **Cider**, **Spotify**, and **Apple Music**.
