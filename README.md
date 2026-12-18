@@ -1,6 +1,6 @@
 # VS Code Lyrics
 
-A collapsible **Lyrics** section in VS Code's Explorer sidebar (right alongside **Outline** and **Timeline**) that displays live synced lyrics for **Cider**, **Spotify**, and **Apple Music**.
+A collapsible **Lyrics** section in VS Code's Explorer sidebar that displays live synced lyrics for **Cider**, **Spotify**, and **Apple Music**.
 
 ## Features
 
