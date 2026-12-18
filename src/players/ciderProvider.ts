@@ -397,15 +397,37 @@ export class CiderProvider {
   }
 
   public async togglePlayPause(): Promise<boolean> {
-    try {
-      const res = await fetch(`${this.config.baseUrl}/api/v1/playback/play-pause`, {
-        method: 'POST',
-        headers: this.getHeaders()
-      });
-      return res.ok;
-    } catch {
-      return false;
+    const explicitAction = this.lastTrack?.isPlaying ? 'pause' : 'play';
+    const attempts: Array<{ path: string; method: 'POST' | 'GET' }> = [
+      { path: '/api/v1/playback/playpause', method: 'POST' },
+      { path: '/api/v1/playback/playpause', method: 'GET' },
+      { path: `/api/v1/playback/${explicitAction}`, method: 'POST' },
+      { path: `/api/v1/playback/${explicitAction}`, method: 'GET' }
+    ];
+
+    for (const attempt of attempts) {
+      try {
+        const res = await fetch(`${this.config.baseUrl}${attempt.path}`, {
+          method: attempt.method,
+          headers: this.getHeaders()
+        });
+        if (res.ok) {
+          if (this.lastTrack) {
+            this.lastTrack = {
+              ...this.lastTrack,
+              isPlaying: !this.lastTrack.isPlaying,
+              updatedAt: Date.now()
+            };
+            this.onUpdateCallback?.({ kind: 'playing', track: this.lastTrack });
+          }
+          return true;
+        }
+      } catch {
+        // Try next fallback route/method
+      }
     }
+
+    return false;
   }
 
   public async nextTrack(): Promise<boolean> {
